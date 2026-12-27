@@ -2,43 +2,54 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111111">
-  <title>https://es.erome.com/search?q=samitacross</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title> </title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; background: #111; color: #f5f5f5; font-family: system-ui, sans-serif; }
-    main { min-height: 100vh; display: grid; align-content: center; justify-items: center; gap: 16px; padding: 20px; text-align: center; }
-    h1 { margin: 0; font-size: clamp(1rem, 3vw, 1.35rem); font-weight: 500; overflow-wrap: anywhere; }
-    .player { position: relative; width: min(900px, 100%); }
-    video { display: block; width: 100%; max-height: 78vh; margin: auto; background: #000; }
-    #soundButton { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 0; border-radius: 999px; padding: 15px 22px; background: #fff; color: #111; font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 18px #0009; }
-    #soundButton:focus-visible { outline: 3px solid #80b7ff; outline-offset: 4px; }
-    p { margin: 0; color: #aaa; font-size: .9rem; }
+    html, body {
+      width: 100%; height: 100%; margin: 0; padding: 0;
+      overflow: hidden; background: #000;
+    }
+    body { min-height: 100svh; }
+    #player {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      height: 100dvh; background: #000;
+      display: flex; align-items: center; justify-content: center;
+    }
+    video {
+      display: block; width: 100%; height: 100%;
+      object-fit: contain; background: #000;
+    }
+    #soundButton {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      z-index: 2; border: 0; border-radius: 999px; padding: 16px 24px;
+      background: #fff; color: #111; font: 700 17px system-ui, sans-serif;
+      box-shadow: 0 3px 20px #0009;
+    }
+    #soundButton[hidden] { display: none; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>https://es.erome.com/search?q=samitacross</h1>
-    <div class="player">
-      <video id="rickVideo" autoplay loop playsinline controls preload="auto">
-        <source src="1000043859.webm" type="video/webm">
-        Tu navegador no puede reproducir este video.
-      </video>
-      <button id="soundButton" type="button">Reproducir con sonido</button>
-    </div>
-    <p>La página intentará iniciar el video con sonido. Si Chrome lo bloquea, toca el botón.</p>
+  <main id="player">
+    <video id="rickVideo" autoplay loop playsinline webkit-playsinline preload="auto">
+      <source src="1000043859.webm" type="video/webm">
+    </video>
   </main>
+  <button id="soundButton" type="button" hidden>Activar sonido</button>
   <script>
     const video = document.getElementById('rickVideo');
     const button = document.getElementById('soundButton');
 
-    // Intenta iniciar con audio. Chrome puede bloquear el autoplay con sonido.
+    // Intenta reproducir con audio; el navegador puede bloquearlo sin interacción.
     video.muted = false;
     video.volume = 1;
     video.play().then(() => {
       button.hidden = true;
     }).catch(() => {
+      // Si el navegador bloquea el audio, iniciar en silencio y ofrecer activar sonido.
+      video.muted = true;
+      video.play().catch(() => {});
       button.hidden = false;
     });
 
@@ -48,8 +59,18 @@
       try {
         await video.play();
         button.hidden = true;
-      } catch (error) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (_) {
         button.hidden = false;
+      }
+    });
+
+    // Tocar el video puede solicitar pantalla completa en navegadores compatibles.
+    video.addEventListener('click', () => {
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
       }
     });
   </script>
