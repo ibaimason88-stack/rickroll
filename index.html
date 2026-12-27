@@ -1,78 +1,42 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <title> </title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body {
-      width: 100%; height: 100%; margin: 0; padding: 0;
-      overflow: hidden; background: #000;
-    }
-    body { min-height: 100svh; }
-    #player {
-      position: fixed; inset: 0; width: 100vw; height: 100vh;
-      height: 100dvh; background: #000;
-      display: flex; align-items: center; justify-content: center;
-    }
-    video {
-      display: block; width: 100%; height: 100%;
-      object-fit: contain; background: #000;
-    }
-    #soundButton {
-      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      z-index: 2; border: 0; border-radius: 999px; padding: 16px 24px;
-      background: #fff; color: #111; font: 700 17px system-ui, sans-serif;
-      box-shadow: 0 3px 20px #0009;
-    }
-    #soundButton[hidden] { display: none; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title></title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}
+body,#stage{display:grid;place-items:center}
+#stage{position:relative;width:100vw;height:100vh;background:#000}
+video{display:none;width:100%;height:100%;object-fit:contain;background:#000}
+#play{width:76px;height:76px;border:0;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 3px 18px #0008}
+#play svg{width:30px;height:30px;margin-left:4px}
+#stage.playing video{display:block}
+#stage.playing #play{display:none}
+</style>
 </head>
 <body>
-  <main id="player">
-    <video id="rickVideo" autoplay loop playsinline webkit-playsinline preload="auto">
-      <source src="1000043859.webm" type="video/webm">
-    </video>
-  </main>
-  <button id="soundButton" type="button" hidden>Activar sonido</button>
-  <script>
-    const video = document.getElementById('rickVideo');
-    const button = document.getElementById('soundButton');
-
-    // Intenta reproducir con audio; el navegador puede bloquearlo sin interacción.
-    video.muted = false;
-    video.volume = 1;
-    video.play().then(() => {
-      button.hidden = true;
-    }).catch(() => {
-      // Si el navegador bloquea el audio, iniciar en silencio y ofrecer activar sonido.
-      video.muted = true;
-      video.play().catch(() => {});
-      button.hidden = false;
-    });
-
-    button.addEventListener('click', async () => {
-      video.muted = false;
-      video.volume = 1;
-      try {
-        await video.play();
-        button.hidden = true;
-        if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        }
-      } catch (_) {
-        button.hidden = false;
-      }
-    });
-
-    // Tocar el video puede solicitar pantalla completa en navegadores compatibles.
-    video.addEventListener('click', () => {
-      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      }
-    });
-  </script>
+<main id="stage">
+  <video id="clip" playsinline preload="none">
+    <source src="1000043859.webm" type="video/webm">
+    Tu navegador no puede reproducir este video.
+  </video>
+  <button id="play" type="button" aria-label="Reproducir video">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.6c0-.8.9-1.3 1.6-.9l10 6.4a1.1 1.1 0 0 1 0 1.8l-10 6.4c-.7.4-1.6-.1-1.6-.9z"/></svg>
+  </button>
+</main>
+<script>
+const stage=document.getElementById('stage');
+const video=document.getElementById('clip');
+document.getElementById('play').addEventListener('click',async()=>{
+  stage.classList.add('playing');
+  video.controls=true;
+  video.muted=false;
+  try{await video.play()}catch(e){video.controls=true}
+});
+video.addEventListener('ended',()=>{video.currentTime=0;video.play()});
+</script>
 </body>
 </html>
