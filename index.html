@@ -21,17 +21,27 @@
   <main>
     <h1>https://es.erome.com/search?q=samitacross</h1>
     <div class="player">
-      <video id="rickVideo" autoplay muted loop playsinline controls preload="auto">
+      <video id="rickVideo" autoplay loop playsinline controls preload="auto">
         <source src="1000043859.webm" type="video/webm">
         Tu navegador no puede reproducir este video.
       </video>
-      <button id="soundButton" type="button">Activar sonido</button>
+      <button id="soundButton" type="button">Reproducir con sonido</button>
     </div>
-    <p>El video comienza automáticamente. Toca «Activar sonido» para escucharlo.</p>
+    <p>La página intentará iniciar el video con sonido. Si Chrome lo bloquea, toca el botón.</p>
   </main>
   <script>
     const video = document.getElementById('rickVideo');
     const button = document.getElementById('soundButton');
+
+    // Intenta iniciar con audio. Chrome puede bloquear el autoplay con sonido.
+    video.muted = false;
+    video.volume = 1;
+    video.play().then(() => {
+      button.hidden = true;
+    }).catch(() => {
+      button.hidden = false;
+    });
+
     button.addEventListener('click', async () => {
       video.muted = false;
       video.volume = 1;
@@ -39,8 +49,7 @@
         await video.play();
         button.hidden = true;
       } catch (error) {
-        video.muted = true;
-        button.textContent = 'Toca para activar el sonido';
+        button.hidden = false;
       }
     });
   </script>
