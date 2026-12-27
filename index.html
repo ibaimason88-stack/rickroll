@@ -8,20 +8,41 @@
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; min-height: 100%; background: #111; color: #f5f5f5; font-family: system-ui, sans-serif; }
-    main { min-height: 100vh; display: grid; place-content: center; gap: 16px; padding: 20px; text-align: center; }
+    main { min-height: 100vh; display: grid; align-content: center; justify-items: center; gap: 16px; padding: 20px; text-align: center; }
     h1 { margin: 0; font-size: clamp(1rem, 3vw, 1.35rem); font-weight: 500; overflow-wrap: anywhere; }
-    video { display: block; width: min(900px, 100%); max-height: 78vh; margin: auto; background: #000; }
+    .player { position: relative; width: min(900px, 100%); }
+    video { display: block; width: 100%; max-height: 78vh; margin: auto; background: #000; }
+    #soundButton { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 0; border-radius: 999px; padding: 15px 22px; background: #fff; color: #111; font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 18px #0009; }
+    #soundButton:focus-visible { outline: 3px solid #80b7ff; outline-offset: 4px; }
     p { margin: 0; color: #aaa; font-size: .9rem; }
   </style>
 </head>
 <body>
   <main>
     <h1>https://es.erome.com/search?q=samitacross</h1>
-    <video autoplay muted loop playsinline controls preload="auto">
-      <source src="1000043859.webm" type="video/webm">
-      Tu navegador no puede reproducir este video.
-    </video>
-    <p>Toca el video para activar el sonido.</p>
+    <div class="player">
+      <video id="rickVideo" autoplay muted loop playsinline controls preload="auto">
+        <source src="1000043859.webm" type="video/webm">
+        Tu navegador no puede reproducir este video.
+      </video>
+      <button id="soundButton" type="button">Activar sonido</button>
+    </div>
+    <p>El video comienza automáticamente. Toca «Activar sonido» para escucharlo.</p>
   </main>
+  <script>
+    const video = document.getElementById('rickVideo');
+    const button = document.getElementById('soundButton');
+    button.addEventListener('click', async () => {
+      video.muted = false;
+      video.volume = 1;
+      try {
+        await video.play();
+        button.hidden = true;
+      } catch (error) {
+        video.muted = true;
+        button.textContent = 'Toca para activar el sonido';
+      }
+    });
+  </script>
 </body>
 </html>
